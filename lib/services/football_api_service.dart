@@ -2,15 +2,23 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/match.dart';
 
+/// Football data from api-sports.
+///
+/// No key lives in this file. Supply it at build time:
+///
+///   flutter run --dart-define=FOOTBALL_API_KEY=your-key
+///
+/// A key compiled into an app can still be read off the device, so published
+/// builds should route requests through the `football` Edge Function instead
+/// (see docs/SUPABASE.md).
 class FootballApiService {
   static const String _baseUrl = 'https://v3.football.api-sports.io';
-  static const String _apiKey = '76ec7218ae534323d315906436111e92';
+  static const String _apiKey = String.fromEnvironment('FOOTBALL_API_KEY');
 
   Future<List<Match>> getMatches() async {
     try {
       print('Fetching matches from API...');
       print('Base URL: $_baseUrl');
-      print('API Key: $_apiKey');
       
       final response = await http.get(
         Uri.parse('$_baseUrl/fixtures?league=39&season=2023'),
