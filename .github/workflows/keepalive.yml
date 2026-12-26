@@ -1,9 +1,10 @@
-name: Keep Supabase awake
+name: Keep Supabase projects awake
 
 # Supabase pauses free projects after ~7 days without activity.
-# This pings the project's auth health endpoint once a day. It reads nothing,
-# writes nothing and costs nothing. The key below is the publishable (anon)
-# key that already ships inside the KickBuzz APK, so it is public by design.
+# This pings the auth health endpoint of each project once a day. It reads
+# nothing, writes nothing and costs nothing. The keys below are the publishable
+# (anon) keys that already ship inside the apps, so they are public by design;
+# row access is decided by RLS on the server, never by keeping these keys secret.
 
 on:
   schedule:
@@ -14,10 +15,17 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping project
+      - name: Ping projects
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: sb_publishable_iWe14Dzi5bPoGBdC03KN6A__T5VXen6" \
-            "https://haqiuelrxryujzldgbxp.supabase.co/auth/v1/health")
-          echo "HTTP $code"
-          test "$code" = "200"
+          fail=0
+          check() {
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "apikey: $3" \
+              "https://$2.supabase.co/auth/v1/health")
+            echo "$1: HTTP $code"
+            [ "$code" = "200" ] || fail=1
+          }
+          check kickbuzz haqiuelrxryujzldgbxp sb_publishable_iWe14Dzi5bPoGBdC03KN6A__T5VXen6
+          check minhaj   eqejoqgudbzwxixgrhjn sb_publishable_oH0IvNjwc4Z2_z4W0VL7yA_8Qzyltqq
+          check masar    wtpmbvntgxzttkgytmzn sb_publishable_8RsN689l8CsEix4GzT8Spg_dQqJIC6U
+          exit $fail
